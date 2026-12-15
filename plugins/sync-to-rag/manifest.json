@@ -1,0 +1,41 @@
+{
+  "id": "sync-to-rag",
+  "name": "Sync to Nibwell RAG",
+  "version": "0.1.0",
+  "description": "Automatically re-indexes saved Markdown documents in nibwell-rag and provides commands to index the active file or run a full re-index.",
+  "author": "itserg",
+  "main": "main.js",
+  "minAppVersion": "0.1.0",
+  "settings": [
+    {
+      "key": "endpoint",
+      "label": "Nibwell RAG endpoint URL",
+      "type": "string",
+      "default": "http://127.0.0.1:8000",
+      "placeholder": "http://127.0.0.1:8000",
+      "description": "Base URL of the nibwell-rag orchestrator HTTP API."
+    },
+    {
+      "key": "autoSyncOnSave",
+      "label": "Auto-index on save",
+      "type": "boolean",
+      "default": true,
+      "description": "Automatically send the saved file path to nibwell-rag whenever a Markdown document is saved."
+    },
+    {
+      "key": "debounceMs",
+      "label": "Autosave sync debounce (ms)",
+      "type": "number",
+      "default": 2000,
+      "placeholder": "2000",
+      "description": "Delay after the last save before triggering single-file re-indexing."
+    },
+    {
+      "key": "notifyOnAutoSync",
+      "label": "Show toast on background sync",
+      "type": "boolean",
+      "default": false,
+      "description": "Show a toast notification after automatic background syncs (manual commands always show feedback)."
+    }
+  ]
+}

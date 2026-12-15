@@ -1,0 +1,37 @@
+/* Theme tokens. `data-theme` on <html> is set by the settings store
+   (resolved "light" | "dark"; "system" is resolved via matchMedia). */
+
+/* Base layout: the app fills the window exactly. Without this reset the
+   browser's default 8px body margin pushes the 100vh .app element 16px past
+   the viewport, producing a stray window-level vertical scrollbar. */
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+:root {
+  color-scheme: light;
+  --bg: #f6f6f6;
+  --bg-panel: rgba(127, 127, 127, 0.05);
+  --bg-raised: #ffffff;
+  --text: #0f0f0f;
+  --border: rgba(127, 127, 127, 0.25);
+  --accent: #2563eb;
+  --error: #dc2626;
+
+  /* Editor typography (set by the settings store). */
+  --editor-font-family: ui-sans-serif, system-ui, sans-serif;
+  --editor-font-size: 15px;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #1f1f1f;
+  --bg-panel: rgba(127, 127, 127, 0.08);
+  --bg-raised: #2a2a2a;
+  --text: #f6f6f6;
+  --border: rgba(127, 127, 127, 0.32);
+  --error: #f87171;
+}

@@ -1,0 +1,157 @@
+/* Syntax token theme for code blocks.
+ *
+ * Targets highlight.js v11 class names as emitted by lowlight v2 via
+ * CodeBlockLowlight (editor) and by the shared renderer (read-only viewer).
+ * Light = GitHub palette; dark under :root[data-theme="dark"].
+ * Every selector is scoped explicitly to a container (.tiptap-editor or
+ * .markdown) — no unprefixed comma tails.
+ */
+
+/* --- Light (github) ----------------------------------------------------- */
+
+.tiptap-editor .hljs-comment, .markdown .hljs-comment,
+.tiptap-editor .hljs-quote, .markdown .hljs-quote {
+  color: #6a737d;
+  font-style: italic;
+}
+
+.tiptap-editor .hljs-punctuation, .markdown .hljs-punctuation,
+.tiptap-editor .hljs-operator, .markdown .hljs-operator,
+.tiptap-editor .hljs-bullet, .markdown .hljs-bullet {
+  color: #57606a;
+}
+
+.tiptap-editor .hljs-tag, .markdown .hljs-tag,
+.tiptap-editor .hljs-name, .markdown .hljs-name,
+.tiptap-editor .hljs-attr, .markdown .hljs-attr,
+.tiptap-editor .hljs-attribute, .markdown .hljs-attribute,
+.tiptap-editor .hljs-literal, .markdown .hljs-literal,
+.tiptap-editor .hljs-number, .markdown .hljs-number,
+.tiptap-editor .hljs-symbol, .markdown .hljs-symbol,
+.tiptap-editor .hljs-selector-id, .markdown .hljs-selector-id,
+.tiptap-editor .hljs-selector-class, .markdown .hljs-selector-class,
+.tiptap-editor .hljs-section, .markdown .hljs-section {
+  color: #0550ae;
+}
+
+.tiptap-editor .hljs-section, .markdown .hljs-section {
+  font-weight: 600;
+}
+
+.tiptap-editor .hljs-string, .markdown .hljs-string,
+.tiptap-editor .hljs-char, .markdown .hljs-char,
+.tiptap-editor .hljs-built_in, .markdown .hljs-built_in,
+.tiptap-editor .hljs-builtin-name, .markdown .hljs-builtin-name,
+.tiptap-editor .hljs-meta, .markdown .hljs-meta,
+.tiptap-editor .hljs-selector-tag, .markdown .hljs-selector-tag {
+  color: #0a3069;
+}
+
+.tiptap-editor .hljs-keyword, .markdown .hljs-keyword,
+.tiptap-editor .hljs-selector-attr, .markdown .hljs-selector-attr,
+.tiptap-editor .hljs-selector-pseudo, .markdown .hljs-selector-pseudo {
+  color: #cf222e;
+}
+
+/* hljs v11 emits function names as either a bare `.hljs-function` (go,
+ * typescript) or `.hljs-title` plus the raw (unprefixed) secondary class
+ * `function_` (python, javascript, ruby, …). Both are covered here. */
+.tiptap-editor .hljs-title, .markdown .hljs-title,
+.tiptap-editor .hljs-function, .markdown .hljs-function,
+.tiptap-editor .hljs-type, .markdown .hljs-type {
+  color: #6639ba;
+}
+
+.tiptap-editor .hljs-variable, .markdown .hljs-variable,
+.tiptap-editor .hljs-template-variable, .markdown .hljs-template-variable,
+.tiptap-editor .hljs-params, .markdown .hljs-params,
+.tiptap-editor .hljs-regexp, .markdown .hljs-regexp {
+  color: #953800;
+}
+
+.tiptap-editor .hljs-link, .markdown .hljs-link {
+  color: #2563eb;
+  text-decoration: underline;
+}
+
+.tiptap-editor .hljs-addition, .markdown .hljs-addition {
+  color: #116329;
+  background-color: #dafbe1;
+}
+
+.tiptap-editor .hljs-deletion, .markdown .hljs-deletion {
+  color: #82071e;
+  background-color: #ffebe9;
+}
+
+/* --- Dark (github-dark) -------------------------------------------------- */
+
+:root[data-theme="dark"] .tiptap-editor .hljs-comment, :root[data-theme="dark"] .markdown .hljs-comment,
+:root[data-theme="dark"] .tiptap-editor .hljs-quote, :root[data-theme="dark"] .markdown .hljs-quote {
+  color: #8b949e;
+  font-style: italic;
+}
+
+:root[data-theme="dark"] .tiptap-editor .hljs-punctuation, :root[data-theme="dark"] .markdown .hljs-punctuation,
+:root[data-theme="dark"] .tiptap-editor .hljs-operator, :root[data-theme="dark"] .markdown .hljs-operator,
+:root[data-theme="dark"] .tiptap-editor .hljs-bullet, :root[data-theme="dark"] .markdown .hljs-bullet {
+  color: #c9d1d9;
+}
+
+:root[data-theme="dark"] .tiptap-editor .hljs-tag, :root[data-theme="dark"] .markdown .hljs-tag,
+:root[data-theme="dark"] .tiptap-editor .hljs-name, :root[data-theme="dark"] .markdown .hljs-name,
+:root[data-theme="dark"] .tiptap-editor .hljs-attr, :root[data-theme="dark"] .markdown .hljs-attr,
+:root[data-theme="dark"] .tiptap-editor .hljs-attribute, :root[data-theme="dark"] .markdown .hljs-attribute,
+:root[data-theme="dark"] .tiptap-editor .hljs-literal, :root[data-theme="dark"] .markdown .hljs-literal,
+:root[data-theme="dark"] .tiptap-editor .hljs-number, :root[data-theme="dark"] .markdown .hljs-number,
+:root[data-theme="dark"] .tiptap-editor .hljs-symbol, :root[data-theme="dark"] .markdown .hljs-symbol,
+:root[data-theme="dark"] .tiptap-editor .hljs-selector-id, :root[data-theme="dark"] .markdown .hljs-selector-id,
+:root[data-theme="dark"] .tiptap-editor .hljs-selector-class, :root[data-theme="dark"] .markdown .hljs-selector-class,
+:root[data-theme="dark"] .tiptap-editor .hljs-section, :root[data-theme="dark"] .markdown .hljs-section {
+  color: #79c0ff;
+}
+
+:root[data-theme="dark"] .tiptap-editor .hljs-string, :root[data-theme="dark"] .markdown .hljs-string,
+:root[data-theme="dark"] .tiptap-editor .hljs-char, :root[data-theme="dark"] .markdown .hljs-char,
+:root[data-theme="dark"] .tiptap-editor .hljs-built_in, :root[data-theme="dark"] .markdown .hljs-built_in,
+:root[data-theme="dark"] .tiptap-editor .hljs-builtin-name, :root[data-theme="dark"] .markdown .hljs-builtin-name,
+:root[data-theme="dark"] .tiptap-editor .hljs-meta, :root[data-theme="dark"] .markdown .hljs-meta,
+:root[data-theme="dark"] .tiptap-editor .hljs-selector-tag, :root[data-theme="dark"] .markdown .hljs-selector-tag {
+  color: #a5d6ff;
+}
+
+:root[data-theme="dark"] .tiptap-editor .hljs-keyword, :root[data-theme="dark"] .markdown .hljs-keyword,
+:root[data-theme="dark"] .tiptap-editor .hljs-selector-attr, :root[data-theme="dark"] .markdown .hljs-selector-attr,
+:root[data-theme="dark"] .tiptap-editor .hljs-selector-pseudo, :root[data-theme="dark"] .markdown .hljs-selector-pseudo {
+  color: #ff7b72;
+}
+
+:root[data-theme="dark"] .tiptap-editor .hljs-title, :root[data-theme="dark"] .markdown .hljs-title,
+:root[data-theme="dark"] .tiptap-editor .hljs-title.hljs-function_, :root[data-theme="dark"] .markdown .hljs-title.hljs-function_,
+:root[data-theme="dark"] .tiptap-editor .hljs-title.hljs-function, :root[data-theme="dark"] .markdown .hljs-title.hljs-function,
+:root[data-theme="dark"] .tiptap-editor .hljs-function, :root[data-theme="dark"] .markdown .hljs-function,
+:root[data-theme="dark"] .tiptap-editor .hljs-type, :root[data-theme="dark"] .markdown .hljs-type {
+  color: #d2a8ff;
+}
+
+:root[data-theme="dark"] .tiptap-editor .hljs-variable, :root[data-theme="dark"] .markdown .hljs-variable,
+:root[data-theme="dark"] .tiptap-editor .hljs-template-variable, :root[data-theme="dark"] .markdown .hljs-template-variable,
+:root[data-theme="dark"] .tiptap-editor .hljs-params, :root[data-theme="dark"] .markdown .hljs-params,
+:root[data-theme="dark"] .tiptap-editor .hljs-regexp, :root[data-theme="dark"] .markdown .hljs-regexp {
+  color: #ffa657;
+}
+
+:root[data-theme="dark"] .tiptap-editor .hljs-link, :root[data-theme="dark"] .markdown .hljs-link {
+  color: #58a6ff;
+  text-decoration: underline;
+}
+
+:root[data-theme="dark"] .tiptap-editor .hljs-addition, :root[data-theme="dark"] .markdown .hljs-addition {
+  color: #aff5b4;
+  background-color: #033a16;
+}
+
+:root[data-theme="dark"] .tiptap-editor .hljs-deletion, :root[data-theme="dark"] .markdown .hljs-deletion {
+  color: #ffdcd7;
+  background-color: #67060c;
+}

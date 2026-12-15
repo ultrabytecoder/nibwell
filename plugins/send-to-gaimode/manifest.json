@@ -1,0 +1,49 @@
+{
+  "id": "send-to-gaimode",
+  "name": "Send to Gaimode",
+  "version": "0.1.0",
+  "description": "Adds a toolbar button and command to prompt and send the active Markdown file to gaimode-ui (with automatic multi-chunk delivery for large files).",
+  "author": "itserg",
+  "main": "main.js",
+  "minAppVersion": "0.1.0",
+  "settings": [
+    {
+      "key": "endpoint",
+      "label": "Gaimode endpoint URL",
+      "type": "string",
+      "default": "http://127.0.0.1:47832",
+      "placeholder": "http://127.0.0.1:47832",
+      "description": "Local HTTP server address of gaimode-ui"
+    },
+    {
+      "key": "defaultPrompt",
+      "label": "Default initial prompt",
+      "type": "string",
+      "default": "Look at this file: ",
+      "placeholder": "Look at this file: ",
+      "description": "Pre-filled prompt shown in the dialog before sending a file."
+    },
+    {
+      "key": "defaultSelectionPrompt",
+      "label": "Default selection prompt",
+      "type": "string",
+      "default": "Look at this selection: ",
+      "placeholder": "Look at this selection: ",
+      "description": "Pre-filled prompt shown when sending selected text from the editor context menu."
+    },
+    {
+      "key": "autoSend",
+      "label": "Send immediately",
+      "type": "boolean",
+      "default": false,
+      "description": "Start sending chunks immediately in gaimode-ui instead of pre-filling the composer first."
+    },
+    {
+      "key": "includeFilename",
+      "label": "Include filename header",
+      "type": "boolean",
+      "default": true,
+      "description": "Prepend 'File: <name>' before the Markdown content."
+    }
+  ]
+}

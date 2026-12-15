@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "mermaid-view",
+  "description": "Capabilities for the full-screen mermaid preview window",
+  "windows": ["mermaid-view"],
+  "permissions": ["core:default", "core:event:default", "core:window:allow-close"]
+}

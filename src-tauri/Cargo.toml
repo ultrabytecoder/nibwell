@@ -1,0 +1,66 @@
+[package]
+name = "nibwell"
+version = "0.1.0"
+description = "A Tauri App"
+authors = ["you"]
+edition = "2024"
+
+# See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
+
+[lib]
+# The `_lib` suffix may seem redundant but it is necessary
+# to make the lib name unique and wouldn't conflict with the bin name.
+# This seems to be only an issue on Windows, see https://github.com/rust-lang/cargo/issues/8519
+name = "nibwell_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["protocol-asset"] }
+tauri-plugin-opener = "2"
+tauri-plugin-dialog = "2"
+tauri-plugin-fs = "2"
+tauri-plugin-store = "2"
+tauri-plugin-window-state = "2"
+tauri-plugin-updater = "2"
+tauri-plugin-process = "2"
+tauri-plugin-log = "2"
+tauri-plugin-clipboard-manager = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+parking_lot = "0.12"
+notify = "7"
+walkdir = "2"
+globset = "0.4"
+pulldown-cmark = "0.12"
+comrak = "0.28"
+thiserror = "2"
+log = "0.4"
+tokio = { version = "1", features = ["full"] }
+tantivy = "0.27"
+chrono = { version = "0.4", features = ["serde"] }
+xxhash-rust = { version = "0.8", features = ["xxh64"] }
+uuid = { version = "1", features = ["v4"] }
+# Clipboard image reads for the "insert image from clipboard" feature.
+# Already resolved in Cargo.lock (transitive via tauri-plugin-clipboard-manager).
+arboard = "3.7"
+# PNG encoder for RGBA -> PNG clipboard image conversion.
+# Already resolved in Cargo.lock (transitive via tauri).
+image = { version = "0.25", default-features = false, features = ["png"] }
+# HTTP client for plugin_http_request IPC (already resolved via tauri-plugin-updater).
+reqwest = { version = "0.13", default-features = false, features = ["json"] }
+
+[dev-dependencies]
+tempfile = "3"
+tauri = { version = "2", features = ["test"] }
+
+
+# Read the optimization guideline for more details: https://tauri.app/concept/size/#cargo-configuration
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = 3
+panic = "abort"
+strip = true
