@@ -557,6 +557,30 @@ describe("closed-tab stack (Ctrl+Shift+T)", () => {
     // Newest (last closed) is at the front.
     expect(s.closed[0].path).toBe(`/f${CLOSED_TABS_LIMIT + 4}.md`);
   });
+
+  it("dropClosedUnder removes the exact path and everything under a dir", async () => {
+    const s = new SessionStore();
+    await s.openFile("/a.md");
+    s.discardTab("/a.md"); // closed = [/a.md]
+    await s.openFile("/docs/x.md"); // read fails → error tab, still closable
+    s.discardTab("/docs/x.md"); // closed = [/docs/x.md, /a.md]
+    await s.openFile("/docs2/y.md");
+    s.discardTab("/docs2/y.md"); // closed = [/docs2/y.md, /docs/x.md, /a.md]
+
+    s.dropClosedUnder("/docs");
+
+    expect(s.closed.map((t) => t.path)).toEqual(["/docs2/y.md", "/a.md"]);
+  });
+
+  it("dropClosedUnder is a no-op when nothing matches", async () => {
+    const s = new SessionStore();
+    await s.openFile("/a.md");
+    s.discardTab("/a.md");
+
+    s.dropClosedUnder("/zzz");
+
+    expect(s.closed.map((t) => t.path)).toEqual(["/a.md"]);
+  });
 });
 
 describe("dirty detection (no serialization noise)", () => {

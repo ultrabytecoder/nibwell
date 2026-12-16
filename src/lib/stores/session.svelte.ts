@@ -5,7 +5,7 @@ import type { Node as PmNode } from "@tiptap/pm/model";
 import type { FileContent, FileMeta, FsEvent } from "$lib/ipc/types";
 import { toasts } from "$lib/stores/toast.svelte";
 import { classifyFile, type FileKind } from "$lib/utils/file-kind";
-import { remapPath } from "$lib/utils/paths";
+import { includesPath, remapPath } from "$lib/utils/paths";
 import type { PluginDocumentInfo } from "$lib/plugins/types";
 
 export interface SessionLifecycleHooks {
@@ -422,6 +422,15 @@ export class SessionStore {
     this.closed.forEach(rekey);
     this.activePath = remapPath(this.activePath ?? "", oldPath, newPath) || null;
     this.scheduleSessionSave();
+  }
+
+  /**
+   * Drop closed-tab entries for a deleted path: the path itself and, for a
+   * directory, everything recorded underneath it, so Ctrl/Cmd+Shift+T can
+   * never reopen a deleted file. The closed stack is in-memory only.
+   */
+  dropClosedUnder(root: string): void {
+    this.closed = this.closed.filter((t) => !includesPath(root, t.path));
   }
 
   // --- external changes / conflicts --------------------------------------
