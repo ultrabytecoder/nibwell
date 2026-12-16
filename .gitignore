@@ -13,6 +13,7 @@ vite.config.ts.timestamp-*
 *.log
 *.session.json
 .orch/
+.superpowers/
 plans/
 /*.md
 !/README.md
