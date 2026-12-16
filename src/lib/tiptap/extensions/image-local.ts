@@ -13,13 +13,9 @@ import type { MarkdownSerializerState } from "prosemirror-markdown";
 import { Plugin, PluginKey, TextSelection } from "@tiptap/pm/state";
 import type { EditorView } from "@tiptap/pm/view";
 import type { Node as PmNode } from "@tiptap/pm/model";
+import type { MarkdownIt } from "markdown-it";
 
-import {
-  readFileBytes,
-  resolveImagePath,
-  saveClipboardImage,
-  saveImage,
-} from "$lib/ipc/commands";
+import { readFileBytes, resolveImagePath, saveClipboardImage, saveImage } from "$lib/ipc/commands";
 import { toasts } from "$lib/stores/toast.svelte";
 
 /**
@@ -194,6 +190,27 @@ export const ImageLocal = Image.extend({
   addStorage() {
     return {
       markdown: {
+        parse: {
+          /**
+           * Allow `data:image/*` destinations — embedded images (AI
+           * generators embed SVG diagrams as base64 data URIs). markdown-it's
+           * default allows only gif/png/jpeg/webp; an SVG inside `<img>`
+           * renders in the browser's secure-static mode (no script
+           * execution), so allowing it here is safe. Everything else keeps
+           * the markdown-it default: `javascript:`, `vbscript:`, `file:` and
+           * non-image `data:` (e.g. `data:text/html`) stay blocked — both
+           * the image and the link rule consult `validateLink`.
+           */
+          setup(md: MarkdownIt): void {
+            md.validateLink = (url: string): boolean => {
+              const str = url.trim().toLowerCase();
+              if (/^data:image\//.test(str)) return true;
+              if (/^(vbscript|javascript|file):/.test(str)) return false;
+              if (/^data:/.test(str)) return false;
+              return true;
+            };
+          },
+        },
         // Same as prosemirror-markdown's default image spec, but the image
         // is a block node in our schema (inline: false) — closeBlock gives
         // the blank line that separates it from the following block.
@@ -488,7 +505,11 @@ export async function importImageFile(editor: Editor, absolutePath: string): Pro
 
 export function imageExtensions(): AnyExtension[] {
   return [
-    ImageLocal,
+    // allowBase64: @tiptap/extension-image's default parse rule excludes
+    // `data:` srcs (`img[src]:not([src^="data:"])`), which drops every
+    // embedded (data-URI) image at DOM-parse time. Embedded images are a
+    // first-class source here (AI-generated SVG diagrams), so accept them.
+    ImageLocal.configure({ allowBase64: true }),
     Extension.create({
       name: "nibwellImageIO",
       addProseMirrorPlugins() {
