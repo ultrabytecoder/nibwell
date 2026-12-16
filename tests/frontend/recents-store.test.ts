@@ -75,3 +75,31 @@ describe("RecentsStore.renamePath", () => {
     expect(s.entries).toEqual(existing);
   });
 });
+
+describe("RecentsStore.removeUnder", () => {
+  it("drops the dir itself and everything under it, and persists", async () => {
+    existing = [
+      { path: "/a/notes.md", name: "notes.md", lastOpened: "2026-01-01T00:00:00.000Z" },
+      { path: "/a/sub/deep.md", name: "deep.md", lastOpened: "2026-01-01T00:00:00.000Z" },
+      { path: "/b/other.md", name: "other.md", lastOpened: "2026-01-01T00:00:00.000Z" },
+    ];
+    const s = new RecentsStore();
+    await s.load();
+
+    await s.removeUnder("/a");
+
+    expect(s.entries.map((e) => e.path)).toEqual(["/b/other.md"]);
+    expect(setMock).toHaveBeenCalledTimes(1);
+    expect(setMock.mock.calls[0][0]).toBe("recentFiles");
+  });
+
+  it("is a no-op (no persist) when nothing matches", async () => {
+    const s = new RecentsStore();
+    await s.load();
+
+    await s.removeUnder("/zzz");
+
+    expect(s.entries.map((e) => e.path)).toEqual(["/a/notes.md", "/b/other.md"]);
+    expect(setMock).not.toHaveBeenCalled();
+  });
+});

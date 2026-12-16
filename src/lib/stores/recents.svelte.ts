@@ -1,7 +1,7 @@
 import { Store } from "@tauri-apps/plugin-store";
 
 import type { RecentEntry } from "$lib/utils/recents";
-import { addRecent, removeRecent } from "$lib/utils/recents";
+import { addRecent, removeRecent, removeRecentUnder } from "$lib/utils/recents";
 import { remapPath } from "$lib/utils/paths";
 
 const STORE_FILE = "app-store.json";
@@ -44,6 +44,17 @@ export class RecentsStore {
 
   async remove(path: string): Promise<void> {
     this.entries = removeRecent(this.entries, path);
+    const s = await this.ensureStore();
+    if (s) await s.set(KEY, this.entries);
+  }
+
+  /** Drop entries for a deleted path: the path itself and, for a directory,
+   *  everything recorded underneath it. No-op (and no persist) when nothing
+   *  matches. */
+  async removeUnder(dir: string): Promise<void> {
+    const kept = removeRecentUnder(this.entries, dir);
+    if (kept.length === this.entries.length) return;
+    this.entries = kept;
     const s = await this.ensureStore();
     if (s) await s.set(KEY, this.entries);
   }

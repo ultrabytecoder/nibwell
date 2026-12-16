@@ -1,3 +1,5 @@
+import { includesPath } from "$lib/utils/paths";
+
 /** Pure LRU helpers for the recent-files list (testable without IPC). */
 
 export interface RecentEntry {
@@ -20,4 +22,12 @@ export function addRecent(list: RecentEntry[], entry: RecentEntry): RecentEntry[
 /** Drop an entry (e.g. after the file is deleted). */
 export function removeRecent(list: RecentEntry[], path: string): RecentEntry[] {
   return list.filter((e) => e.path !== path);
+}
+
+/**
+ * Drop every entry that is `dir` itself or located underneath it (used when
+ * a file or whole folder is deleted from the tree).
+ */
+export function removeRecentUnder(list: RecentEntry[], dir: string): RecentEntry[] {
+  return list.filter((e) => !includesPath(dir, e.path));
 }
