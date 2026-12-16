@@ -79,3 +79,16 @@ export function remapPath(p: string, oldPath: string, newPath: string): string {
   if (p.startsWith(oldPath + sep)) return newPath + p.slice(oldPath.length);
   return p;
 }
+
+/**
+ * True when `p` is `root` itself or located underneath it. The descendant
+ * match includes the separator, so `/docs` never includes `/docs2/x.md`.
+ * A trailing separator on `root` is tolerated — the top-level roots (`/`,
+ * `C:\`) contain every absolute path.
+ */
+export function includesPath(root: string, p: string): boolean {
+  if (p === root) return true;
+  const sep = root.includes("\\") ? "\\" : "/";
+  const prefix = /[\\/]$/.test(root) ? root : root + sep;
+  return p.startsWith(prefix);
+}

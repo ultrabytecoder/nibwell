@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { docDirOf, hasExtension, joinPath, isValidFileName, remapPath } from "$lib/utils/paths";
+import { docDirOf, hasExtension, includesPath, joinPath, isValidFileName, remapPath } from "$lib/utils/paths";
 
 describe("docDirOf", () => {
   it("returns the containing directory for a normal path", () => {
@@ -139,5 +139,42 @@ describe("remapPath", () => {
 
   it("an empty path is returned unchanged", () => {
     expect(remapPath("", "/home/a.md", "/home/b.md")).toBe("");
+  });
+});
+
+describe("includesPath", () => {
+  it("is true for the path itself", () => {
+    expect(includesPath("/docs", "/docs")).toBe(true);
+  });
+
+  it("is true for a posix descendant", () => {
+    expect(includesPath("/docs", "/docs/a/notes.md")).toBe(true);
+  });
+
+  it("is true for a windows descendant", () => {
+    expect(includesPath("C:\\docs", "C:\\docs\\a.md")).toBe(true);
+  });
+
+  it("is false for a sibling sharing the name prefix", () => {
+    expect(includesPath("/docs", "/docs2/x.md")).toBe(false);
+    expect(includesPath("C:\\docs", "C:\\docs2\\x.md")).toBe(false);
+  });
+
+  it("treats the posix root as containing every absolute path", () => {
+    expect(includesPath("/", "/home")).toBe(true);
+    expect(includesPath("/", "/")).toBe(true);
+  });
+
+  it("treats a drive root (trailing separator) as containing its paths", () => {
+    expect(includesPath("C:\\", "C:\\Users")).toBe(true);
+  });
+
+  it("ignores a trailing separator on the root argument", () => {
+    expect(includesPath("/docs/", "/docs/a.md")).toBe(true);
+    expect(includesPath("/docs/", "/docs2/a.md")).toBe(false);
+  });
+
+  it("is false for unrelated paths", () => {
+    expect(includesPath("/docs", "/etc/passwd")).toBe(false);
   });
 });
