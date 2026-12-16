@@ -58,6 +58,7 @@
   import { findShortcut, type ShortcutDef } from "$lib/utils/shortcuts";
   import { getSearchState, setSearch } from "$lib/utils/search";
   import { docDirOf, hasExtension, joinPath, isValidFileName } from "$lib/utils/paths";
+  import { treeMenuItems } from "$lib/utils/tree-menu";
 
   const tree = new FileTreeStore();
   const session = new SessionStore();
@@ -562,13 +563,12 @@
     void openMermaidWindow(menu.source);
   }
 
-  /** Menu items depend on the right-clicked node: files offer only
-   *  Rename; folders keep the create/LLM actions and gain Rename. Top-level
-   *  roots (`/`, `C:\`) have no parent to rename into, so no Rename item. */
+  /** Menu items depend on the right-clicked node: the core items come from
+   *  `treeMenuItems` (see $lib/utils/tree-menu), plugin items are appended
+   *  after them, filtered by their `when` guards. */
   const ctxMenuItems = $derived.by<ContextMenuItem[]>(() => {
     const node = ctxMenu?.node;
     if (!node) return [];
-    const rename: ContextMenuItem = { id: "rename", label: "Rename" };
     const pluginItems: ContextMenuItem[] = pluginRegistry.fileTreeMenuItems
       .filter((item) => {
         try {
@@ -578,16 +578,7 @@
         }
       })
       .map((item) => ({ id: item.fullId, label: item.label }));
-    if (node.isDir) {
-      const items: ContextMenuItem[] = [
-        { id: "new-file", label: "New File…" },
-        { id: "new-folder", label: "New Folder…" },
-      ];
-      if (parentDir(node.path) !== "") items.push(rename);
-      items.push({ id: "open-console", label: "Open console" });
-      return [...items, ...pluginItems];
-    }
-    return [rename, ...pluginItems];
+    return [...treeMenuItems(node), ...pluginItems];
   });
 
   /** Open a new terminal window with an interactive shell in the selected folder. */
