@@ -45,6 +45,7 @@
     checkForUpdates,
     createDir,
     createFile,
+    deleteNode,
     fileExists,
     readFile,
     renameNode,
@@ -57,7 +58,7 @@
   import { TEXT_DIALOG_EXTENSIONS } from "$lib/utils/file-kind";
   import { findShortcut, type ShortcutDef } from "$lib/utils/shortcuts";
   import { getSearchState, setSearch } from "$lib/utils/search";
-  import { docDirOf, hasExtension, joinPath, isValidFileName } from "$lib/utils/paths";
+  import { docDirOf, hasExtension, includesPath, joinPath, isValidFileName } from "$lib/utils/paths";
   import { treeMenuItems } from "$lib/utils/tree-menu";
 
   const tree = new FileTreeStore();
@@ -113,6 +114,9 @@
   let renameTarget = $state<TreeNode | null>(null);
   /** In-dialog error shown while the rename modal is open (null = none). */
   let renameError = $state<string | null>(null);
+  /** Tree node awaiting delete confirmation (`dirty` = the open tab is the
+   *  target or inside it and has unsaved changes). */
+  let pendingDelete = $state<{ node: TreeNode; dirty: boolean } | null>(null);
   /** `${id}:${path}:${rev}` last loaded into the editor. */
   let loadedKey = $state<string | null>(null);
   /** Settings panel visibility. */
@@ -605,7 +609,8 @@
     else if (id === "rename") {
       renameTarget = menu.node;
       renameError = null;
-    } else if (id.startsWith("plugin:")) {
+    } else if (id === "delete") beginDelete(menu.node);
+    else if (id.startsWith("plugin:")) {
       const item = pluginRegistry.fileTreeMenuItems.find((m) => m.fullId === id);
       if (item) {
         void Promise.resolve()
@@ -716,6 +721,67 @@
     // Refresh the containing folder so the new name is visible even if the
     // debounced FS event is delayed (or the folder is not being watched).
     void tree.reloadDir(dir);
+  }
+
+  /** Right-click Delete: commit the editor, then pick the dialog the open
+   *  tab's state requires. */
+  function beginDelete(node: TreeNode): void {
+    commitActive();
+    const a = session.active;
+    pendingDelete = {
+      node,
+      dirty: Boolean(a && includesPath(node.path, a.path) && session.isDirty(a)),
+    };
+  }
+
+  function confirmDeletePlain(): void {
+    const p = pendingDelete;
+    pendingDelete = null;
+    if (!p) return;
+    void doDelete(p.node);
+  }
+
+  async function confirmDeleteSave(): Promise<void> {
+    const p = pendingDelete;
+    pendingDelete = null;
+    if (!p) return;
+    commitActive();
+    if (!(await session.save())) return; // save() has already toasted; keep everything
+    await doDelete(p.node);
+  }
+
+  function confirmDeleteDiscard(): void {
+    const p = pendingDelete;
+    pendingDelete = null;
+    if (!p) return;
+    void doDelete(p.node);
+  }
+
+  /** Delete on disk, then clean up every UI reference — in this order: the
+   *  tab is discarded only after the delete succeeded, so a failed delete
+   *  (permissions, vanished path) never closes anything. */
+  async function doDelete(node: TreeNode): Promise<void> {
+    try {
+      await deleteNode(node.path);
+    } catch (e) {
+      console.error("delete_node failed", node.path, e);
+      toasts.error(`Could not delete ${node.name}`);
+      return;
+    }
+    const a = session.active;
+    if (a && includesPath(node.path, a.path)) {
+      session.discardTab(a.path);
+      afterClose();
+    }
+    session.dropClosedUnder(node.path);
+    if (node.isDir) {
+      tree.removeDirState(node.path);
+      void recents.removeUnder(node.path);
+    } else {
+      void recents.remove(node.path);
+    }
+    void tree.reloadDir(parentDir(node.path));
+    toasts.success(`Deleted ${node.name}`);
   }
 
   function openSearch(withReplace: boolean): void {
@@ -830,6 +896,7 @@
       searchOpen ||
       pendingClosePath !== null ||
       pendingReplacePath !== null ||
+      pendingDelete !== null ||
       newFileDir !== null ||
       newFolderDir !== null ||
       renameTarget !== null ||
@@ -1170,6 +1237,33 @@
         onConfirm={() => void confirmCloseSaveAndClose()}
         onSecondary={confirmCloseDiscard}
         onCancel={() => (pendingClosePath = null)}
+      />
+    {/if}
+
+    {#if pendingDelete && !pendingDelete.dirty}
+      <ConfirmDialog
+        title="Delete"
+        message={pendingDelete.node.isDir
+          ? `Delete “${pendingDelete.node.name}” and everything inside it? This cannot be undone.`
+          : `Delete “${pendingDelete.node.name}”? This cannot be undone.`}
+        confirmLabel="Delete"
+        cancelLabel="Cancel"
+        onConfirm={confirmDeletePlain}
+        onCancel={() => (pendingDelete = null)}
+      />
+    {/if}
+    {#if pendingDelete && pendingDelete.dirty}
+      <ConfirmDialog
+        title="Unsaved changes"
+        message={pendingDelete.node.isDir
+          ? `“${pendingDelete.node.name}” contains an open file with unsaved changes. Save before deleting?`
+          : `“${pendingDelete.node.name}” is open with unsaved changes. Save before deleting?`}
+        confirmLabel="Save and delete"
+        secondaryLabel="Delete"
+        cancelLabel="Cancel"
+        onConfirm={() => void confirmDeleteSave()}
+        onSecondary={confirmDeleteDiscard}
+        onCancel={() => (pendingDelete = null)}
       />
     {/if}
 

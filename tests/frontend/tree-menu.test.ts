@@ -10,15 +10,19 @@ function file(path: string): TreeNode {
 }
 
 describe("treeMenuItems", () => {
-  it("offers Rename for a file", () => {
-    expect(treeMenuItems(file("/tmp/notes.md"))).toEqual([{ id: "rename", label: "Rename" }]);
+  it("offers Rename then Delete for a file", () => {
+    expect(treeMenuItems(file("/tmp/notes.md"))).toEqual([
+      { id: "rename", label: "Rename" },
+      { id: "delete", label: "Delete" },
+    ]);
   });
 
-  it("offers create actions, Rename and console for a folder", () => {
+  it("offers create actions, Rename, Delete and console for a folder", () => {
     expect(treeMenuItems(dir("/tmp")).map((i) => i.id)).toEqual([
       "new-file",
       "new-folder",
       "rename",
+      "delete",
       "open-console",
     ]);
   });
