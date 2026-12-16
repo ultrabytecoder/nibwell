@@ -233,6 +233,77 @@ describe("FileTreeStore.moveDirState (folder rename)", () => {
   });
 });
 
+describe("FileTreeStore.removeDirState (folder delete)", () => {
+  it("clears expansion, cached children and the watch for the dir", async () => {
+    const store = new FileTreeStore();
+    await store.loadRoots();
+    await store.toggle(store.roots[0]); // expand "/"
+    await store.toggle(dir("/tmp")); // expand "/tmp" (children + watch)
+    mockedInvoke.mockClear();
+
+    store.removeDirState("/tmp");
+
+    expect("/tmp" in store.expanded).toBe(false);
+    expect("/tmp" in store.children).toBe(false);
+    expect(mockedInvoke).toHaveBeenCalledWith("unwatch_dir", { path: "/tmp" });
+  });
+
+  it("leaves the parent and sibling dirs untouched", async () => {
+    const store = new FileTreeStore();
+    await store.loadRoots();
+    await store.toggle(store.roots[0]);
+    await store.toggle(dir("/tmp"));
+    await store.toggle(dir("/home"));
+
+    store.removeDirState("/tmp");
+
+    expect("/" in store.expanded).toBe(true);
+    expect(store.children["/"]).toHaveLength(2);
+    expect("/home" in store.expanded).toBe(true);
+    expect("/home" in store.children).toBe(true);
+  });
+
+  it("does not touch a sibling sharing the name prefix", async () => {
+    const store = new FileTreeStore();
+    await store.loadRoots();
+    await store.toggle(store.roots[0]);
+    await store.toggle(dir("/tmp"));
+
+    store.removeDirState("/tm");
+
+    expect("/tmp" in store.expanded).toBe(true);
+    expect("/tmp" in store.children).toBe(true);
+  });
+
+  it("clears nested loaded dirs under the deleted dir", async () => {
+    const store = new FileTreeStore();
+    await store.loadRoots();
+    await store.toggle(store.roots[0]); // "/"
+    await store.toggle(dir("/home")); // /home expanded
+    await store.toggle(dir("/home/proj")); // /home/proj expanded (loaded, empty)
+    mockedInvoke.mockClear();
+
+    store.removeDirState("/home");
+
+    expect("/home" in store.expanded).toBe(false);
+    expect("/home" in store.children).toBe(false);
+    expect("/home/proj" in store.expanded).toBe(false);
+    expect("/home/proj" in store.children).toBe(false);
+    expect(mockedInvoke).toHaveBeenCalledWith("unwatch_dir", { path: "/home" });
+    expect(mockedInvoke).toHaveBeenCalledWith("unwatch_dir", { path: "/home/proj" });
+  });
+
+  it("is a no-op for a dir that was never loaded", async () => {
+    const store = new FileTreeStore();
+    await store.loadRoots();
+    await store.toggle(store.roots[0]);
+
+    store.removeDirState("/never"); // must not throw or change state
+
+    expect("/" in store.expanded).toBe(true);
+  });
+});
+
 describe("ancestorChain", () => {
   it("posix path from root", () => {
     expect(ancestorChain("/home/me")).toEqual(["/", "/home", "/home/me"]);

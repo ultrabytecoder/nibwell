@@ -1,5 +1,6 @@
 import { fsRoots, homeDir, listDir, onFsChanged, unwatchDir, watchDir } from "$lib/ipc/commands";
 import type { FsEvent, TreeNode } from "$lib/ipc/types";
+import { includesPath } from "$lib/utils/paths";
 
 export interface FlatItem {
   node: TreeNode;
@@ -224,6 +225,23 @@ export class FileTreeStore {
         k.path.startsWith(oldPath) ? { ...k, path: newPath + k.path.slice(oldPath.length) } : k,
       );
       delete this.children[oldPath];
+    }
+  }
+
+  /**
+   * Drop every cached state (expansion, children, watch) for a deleted
+   * directory and its loaded descendants. Callers refresh the containing
+   * folder (`reloadDir`) and delete on disk separately.
+   */
+  removeDirState(dir: string): void {
+    const paths = new Set([...Object.keys(this.children), ...Object.keys(this.expanded)]);
+    for (const p of paths) {
+      if (!includesPath(dir, p)) continue;
+      delete this.children[p];
+      if (this.expanded[p]) {
+        delete this.expanded[p];
+        void unwatchDir(p);
+      }
     }
   }
 
