@@ -1,0 +1,167 @@
+/* Print / Save-to-PDF layout.
+ *
+ * Strips all editor chrome, expands full-height scroll containers so content
+ * paginates cleanly across pages, and forces a light paper-friendly palette
+ * even when dark mode is active in the UI. */
+
+.print-text-document {
+  display: none;
+}
+
+@media print {
+  @page {
+    margin: 16mm 18mm;
+  }
+
+  :root,
+  :root[data-theme="dark"] {
+    color-scheme: light !important;
+    --bg: #ffffff !important;
+    --bg-panel: #f6f8fa !important;
+    --bg-raised: #ffffff !important;
+    --text: #0f0f0f !important;
+    --border: rgba(0, 0, 0, 0.2) !important;
+    background: #ffffff !important;
+    color: #0f0f0f !important;
+  }
+
+  html,
+  body,
+  .app,
+  .editor-pane,
+  .md-host {
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
+    display: block !important;
+    background: #ffffff !important;
+    color: #0f0f0f !important;
+  }
+
+  /* Hide all non-document UI chrome. */
+  .sidebar,
+  .tabbar,
+  .toolbar,
+  .global-search,
+  .search-bar,
+  .status-bar,
+  .update-banner,
+  .welcome,
+  .placeholder,
+  .error-banner,
+  .toast-host,
+  .palette,
+  .ctx-menu,
+  .modal-backdrop,
+  .code-block-header,
+  .text-editor-host {
+    display: none !important;
+  }
+
+  .md-host {
+    padding: 0 !important;
+  }
+
+  .tiptap-editor {
+    max-width: 100% !important;
+    margin: 0 !important;
+    color: #0f0f0f !important;
+  }
+
+  /* Plain-text tab printable mirror. */
+  .print-text-document {
+    display: block !important;
+    margin: 0;
+    white-space: pre-wrap;
+    word-break: break-word;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 10.5pt;
+    line-height: 1.5;
+    color: #0f0f0f !important;
+  }
+
+  /* Strip interactive editor decorations. */
+  .tiptap-editor .search-match,
+  .tiptap-editor .search-match-active {
+    background: transparent !important;
+    outline: none !important;
+  }
+
+  .tiptap-editor .mermaid-diagram.node-selected {
+    outline: none !important;
+  }
+
+  /* Pagination rules. */
+  .tiptap-editor h1,
+  .tiptap-editor h2,
+  .tiptap-editor h3,
+  .tiptap-editor h4 {
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  .tiptap-editor pre,
+  .tiptap-editor blockquote,
+  .tiptap-editor table,
+  .tiptap-editor img,
+  .tiptap-editor .mermaid-diagram,
+  .tiptap-editor .math-display-katex {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .tiptap-editor pre {
+    white-space: pre-wrap;
+    word-break: break-word;
+    background: #f6f8fa !important;
+    border: 1px solid rgba(0, 0, 0, 0.12);
+  }
+
+  /* Force GitHub-light syntax token colors in dark mode. */
+  :root[data-theme="dark"] .tiptap-editor .hljs-comment,
+  :root[data-theme="dark"] .tiptap-editor .hljs-quote {
+    color: #6a737d !important;
+  }
+  :root[data-theme="dark"] .tiptap-editor .hljs-punctuation,
+  :root[data-theme="dark"] .tiptap-editor .hljs-operator,
+  :root[data-theme="dark"] .tiptap-editor .hljs-bullet {
+    color: #57606a !important;
+  }
+  :root[data-theme="dark"] .tiptap-editor .hljs-tag,
+  :root[data-theme="dark"] .tiptap-editor .hljs-name,
+  :root[data-theme="dark"] .tiptap-editor .hljs-attr,
+  :root[data-theme="dark"] .tiptap-editor .hljs-attribute,
+  :root[data-theme="dark"] .tiptap-editor .hljs-literal,
+  :root[data-theme="dark"] .tiptap-editor .hljs-number,
+  :root[data-theme="dark"] .tiptap-editor .hljs-symbol,
+  :root[data-theme="dark"] .tiptap-editor .hljs-selector-id,
+  :root[data-theme="dark"] .tiptap-editor .hljs-selector-class,
+  :root[data-theme="dark"] .tiptap-editor .hljs-section {
+    color: #0550ae !important;
+  }
+  :root[data-theme="dark"] .tiptap-editor .hljs-string,
+  :root[data-theme="dark"] .tiptap-editor .hljs-char,
+  :root[data-theme="dark"] .tiptap-editor .hljs-built_in,
+  :root[data-theme="dark"] .tiptap-editor .hljs-builtin-name,
+  :root[data-theme="dark"] .tiptap-editor .hljs-meta,
+  :root[data-theme="dark"] .tiptap-editor .hljs-selector-tag {
+    color: #0a3069 !important;
+  }
+  :root[data-theme="dark"] .tiptap-editor .hljs-keyword,
+  :root[data-theme="dark"] .tiptap-editor .hljs-selector-attr,
+  :root[data-theme="dark"] .tiptap-editor .hljs-selector-pseudo {
+    color: #cf222e !important;
+  }
+  :root[data-theme="dark"] .tiptap-editor .hljs-title,
+  :root[data-theme="dark"] .tiptap-editor .hljs-function,
+  :root[data-theme="dark"] .tiptap-editor .hljs-type {
+    color: #6639ba !important;
+  }
+  :root[data-theme="dark"] .tiptap-editor .hljs-variable,
+  :root[data-theme="dark"] .tiptap-editor .hljs-template-variable,
+  :root[data-theme="dark"] .tiptap-editor .hljs-params,
+  :root[data-theme="dark"] .tiptap-editor .hljs-regexp {
+    color: #953800 !important;
+  }
+}

@@ -60,6 +60,7 @@
   import { getSearchState, setSearch } from "$lib/utils/search";
   import { docDirOf, hasExtension, includesPath, joinPath, isValidFileName } from "$lib/utils/paths";
   import { treeMenuItems } from "$lib/utils/tree-menu";
+  import { printDocumentAsPdf } from "$lib/utils/pdf-export";
 
   const tree = new FileTreeStore();
   const session = new SessionStore();
@@ -392,6 +393,18 @@
       void recents.add(session.active.path);
       loadedKey = null; // path re-keyed; effect reloads the cached doc
     }
+  }
+
+  function canExportPdf(): boolean {
+    const t = session.active;
+    return !!t && !t.loading && !t.error && t.kind !== "unsupported";
+  }
+
+  function exportPdf(): void {
+    const t = session.active;
+    if (!t || !canExportPdf()) return;
+    commitActive();
+    printDocumentAsPdf(t.name);
   }
 
   function onKeepMine(): void {
@@ -807,6 +820,13 @@
       run: () => void doSaveAs(),
     },
     {
+      id: "exportPdf",
+      label: "Export PDF…",
+      category: "File",
+      keys: "Mod+Shift+E",
+      run: () => exportPdf(),
+    },
+    {
       id: "open",
       label: "Open File…",
       category: "File",
@@ -958,6 +978,8 @@
       case "saveAs":
       case "closeTab":
         return !session.active;
+      case "exportPdf":
+        return !canExportPdf();
       case "nextTab":
       case "prevTab":
         return session.tabs.length < 2;
@@ -1178,11 +1200,14 @@
         {:else if tab.loading}
           <div class="placeholder muted">Loading…</div>
         {:else if tab.kind === "text"}
-          <TextEditor
-            content={tab.content}
-            tabSize={settings.tabSize}
-            onUpdate={(text) => session.applyUpdate(text)}
-          />
+          <div class="text-editor-host">
+            <TextEditor
+              content={tab.content}
+              tabSize={settings.tabSize}
+              onUpdate={(text) => session.applyUpdate(text)}
+            />
+          </div>
+          <pre class="print-text-document">{tab.content}</pre>
           <StatusBar
             content={tab.content}
             saveState={tab.saveState}
@@ -1196,6 +1221,7 @@
             enableMath={settings.enableMath}
             enableFootnotes={settings.enableFootnotes}
             pluginButtons={pluginRegistry.toolbarButtons}
+            onExportPdf={exportPdf}
           />
           {#if searchOpen && tipTap}
             <SearchBar
@@ -1452,6 +1478,13 @@
     flex-direction: column;
     overflow: hidden;
     position: relative;
+  }
+
+  .text-editor-host {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+    flex-direction: column;
   }
 
   .placeholder {

@@ -14,6 +14,8 @@
     enableFootnotes?: boolean;
     /** Plugin-contributed toolbar buttons. */
     pluginButtons?: RegisteredToolbarButton[];
+    /** Export active document to PDF. */
+    onExportPdf?: () => void;
   }
 
   let {
@@ -21,6 +23,7 @@
     enableMath = true,
     enableFootnotes = true,
     pluginButtons = [],
+    onExportPdf,
   }: Props = $props();
 
   // TipTap state is not reactive by default — bump a rune on every
@@ -338,6 +341,11 @@
     <button class="tb" class:active={a.footnoteRef} title="Insert footnote" onclick={insertFootnote}
       >†</button
     >
+  {/if}
+
+  {#if onExportPdf}
+    <span class="sep"></span>
+    <button class="tb" title="Export PDF (Ctrl+Shift+E)" onclick={onExportPdf}>PDF</button>
   {/if}
 
   {#if pluginButtons.length > 0}
